@@ -1,0 +1,2431 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java 语言程序设计 - 刷题复习</title>
+<script src="questions-data.js"></script>
+<style>
+/* ===== CSS Variables & Reset ===== */
+:root {
+  --bg: #f0f4f8;
+  --card: #ffffff;
+  --text: #1a1a2e;
+  --text-secondary: #5a6170;
+  --border: #e2e8f0;
+  --primary: #e76f00;
+  --primary-light: #fff7ed;
+  --correct: #059669;
+  --correct-bg: #ecfdf5;
+  --incorrect: #dc2626;
+  --incorrect-bg: #fef2f2;
+  --partial: #d97706;
+  --partial-bg: #fffbeb;
+  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-lg: 0 10px 25px rgba(0,0,0,.08);
+  --radius: 12px;
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+[data-theme="dark"] {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --text: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --border: #334155;
+  --primary: #fb923c;
+  --primary-light: #431407;
+  --correct: #34d399;
+  --correct-bg: #064e3b;
+  --incorrect: #f87171;
+  --incorrect-bg: #7f1d1d;
+  --partial: #fbbf24;
+  --partial-bg: #78350f;
+  --shadow: 0 1px 3px rgba(0,0,0,.3);
+  --shadow-lg: 0 10px 25px rgba(0,0,0,.4);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 16px;
+  line-height: 1.6;
+  transition: background .3s, color .3s;
+}
+.app-container {
+  width: 100%;
+  max-width: 800px;
+  margin-top: 16px;
+}
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+  transition: background .3s, border .3s, box-shadow .3s;
+}
+.card-lg {
+  box-shadow: var(--shadow-lg);
+  padding: 32px;
+}
+/* ===== Header ===== */
+.app-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+.app-header h1 {
+  font-size: clamp(1.3rem, 3vw, 1.8rem);
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--primary), #dc2626);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.app-header .subtitle {
+  color: var(--text-secondary);
+  font-size: .85rem;
+  margin-top: 2px;
+}
+.header-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+/* ===== Buttons ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: .92rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all .2s;
+  font-family: var(--font);
+  white-space: nowrap;
+}
+.btn:active { transform: scale(.97); }
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+.btn-primary:hover { filter: brightness(1.1); }
+.btn-accent {
+  background: linear-gradient(135deg, #dc2626, #e76f00);
+  color: #fff;
+  border-color: transparent;
+}
+.btn-accent:hover { filter: brightness(1.1); }
+.btn-outline {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text);
+}
+.btn-outline:hover { background: var(--bg); }
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-secondary);
+}
+.btn-ghost:hover { color: var(--text); background: var(--bg); }
+.btn-sm { padding: 6px 12px; font-size: .82rem; }
+.btn-lg { padding: 14px 32px; font-size: 1.05rem; }
+.btn-block { width: 100%; justify-content: center; }
+.btn:disabled { opacity: .5; cursor: not-allowed; filter: none; }
+/* ===== Favorite Button ===== */
+.fav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+  font-size: 1.1rem;
+  transition: all .2s;
+  flex-shrink: 0;
+  user-select: none;
+}
+.fav-btn:hover { border-color: #f59e0b; background: #fffbeb; transform: scale(1.1); }
+.fav-btn.active { border-color: #f59e0b; background: #fef3c7; color: #f59e0b; }
+[data-theme="dark"] .fav-btn:hover { background: #451a03; }
+[data-theme="dark"] .fav-btn.active { border-color: #fbbf24; background: #78350f; color: #fbbf24; }
+.fav-btn-remove {
+  padding: 2px 8px;
+  font-size: .8rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all .15s;
+  flex-shrink: 0;
+}
+.fav-btn-remove:hover { color: #dc2626; border-color: #dc2626; }
+/* ===== Theme Toggle ===== */
+.theme-toggle {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--card);
+  cursor: pointer;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .2s;
+  z-index: 100;
+}
+.theme-toggle:hover { transform: scale(1.1); }
+/* ===== Config Screen ===== */
+.config-grid {
+  display: grid;
+  gap: 16px;
+}
+.type-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.type-chip {
+  position: relative;
+  cursor: pointer;
+}
+.type-chip input { position: absolute; opacity: 0; }
+.type-chip .chip-label {
+  display: block;
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 2px solid var(--border);
+  font-size: .88rem;
+  font-weight: 500;
+  transition: all .2s;
+  user-select: none;
+}
+.type-chip input:checked + .chip-label {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary);
+}
+.type-chip input:checked + .chip-label::after {
+  content: ' ✓';
+  font-weight: 700;
+}
+.radio-group {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.radio-group label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: .9rem;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  transition: all .2s;
+}
+.radio-group label:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+.section-label {
+  font-size: .82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+.total-badge {
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--primary);
+  padding: 8px;
+}
+.resume-banner {
+  background: var(--primary-light);
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: .88rem;
+}
+/* ===== Quiz Screen ===== */
+.quiz-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.quiz-meta {
+  display: flex;
+  gap: 12px;
+  font-size: .85rem;
+  color: var(--text-secondary);
+  align-items: center;
+}
+.quiz-meta .badge {
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: .78rem;
+  font-weight: 600;
+  background: var(--primary-light);
+  color: var(--primary);
+}
+.score-display {
+  font-weight: 700;
+  font-size: .95rem;
+  color: var(--correct);
+}
+.progress-bar {
+  width: 100%;
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), #dc2626);
+  border-radius: 3px;
+  transition: width .35s ease;
+}
+.question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+.question-number {
+  font-size: .85rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+.question-points {
+  font-size: .8rem;
+  color: var(--text-secondary);
+  background: var(--bg);
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+.question-text {
+  font-size: 1.08rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+  line-height: 1.7;
+}
+.question-text pre {
+  font-family: 'Consolas', 'Courier New', 'Microsoft YaHei', monospace;
+  font-size: .9rem;
+  background: var(--bg);
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-weight: 400;
+  line-height: 1.8;
+}
+/* ===== Fill-in-blank Inputs ===== */
+.blank-input {
+  display: inline-block;
+  min-width: 120px;
+  padding: 4px 10px;
+  border: 2px dashed var(--primary);
+  border-radius: 6px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: .88rem;
+  background: var(--primary-light);
+  color: var(--text);
+  transition: all .2s;
+  vertical-align: middle;
+  margin: 0 2px;
+}
+.blank-input:focus {
+  outline: none;
+  border-style: solid;
+  box-shadow: 0 0 0 3px rgba(231,111,0,.15);
+}
+.blank-input:disabled {
+  opacity: .85;
+  cursor: not-allowed;
+}
+.blank-input.correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+  color: var(--correct);
+  font-weight: 700;
+}
+.blank-input.incorrect {
+  border-color: var(--incorrect);
+  background: var(--incorrect-bg);
+  color: var(--incorrect);
+}
+.blank-label {
+  font-size: .75rem;
+  color: var(--text-secondary);
+  font-weight: 400;
+  margin-right: 2px;
+}
+/* ===== Options List ===== */
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.option-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all .15s;
+  user-select: none;
+  font-size: .95rem;
+}
+.option-item:hover { border-color: var(--primary); background: var(--primary-light); }
+.option-item.selected { border-color: var(--primary); background: var(--primary-light); }
+.option-item.correct { border-color: var(--correct); background: var(--correct-bg); }
+.option-item.incorrect { border-color: var(--incorrect); background: var(--incorrect-bg); }
+.option-item.partial { border-color: var(--partial); background: var(--partial-bg); }
+.option-key {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: .88rem;
+  flex-shrink: 0;
+  transition: all .15s;
+}
+.option-item.selected .option-key { background: var(--primary); color: #fff; border-color: var(--primary); }
+.option-item.correct .option-key { background: var(--correct); color: #fff; border-color: var(--correct); }
+.option-item.incorrect .option-key { background: var(--incorrect); color: #fff; border-color: var(--incorrect); }
+.option-item.partial .option-key { background: var(--partial); color: #fff; border-color: var(--partial); }
+.option-text { flex: 1; }
+.option-icon { font-size: 1.1rem; margin-left: auto; }
+.feedback-box {
+  padding: 14px 16px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  font-size: .9rem;
+  line-height: 1.6;
+}
+.feedback-box.correct { background: var(--card); border: 2px solid var(--correct); }
+.feedback-box.incorrect { background: var(--card); border: 2px solid var(--incorrect); }
+.feedback-box.partial { background: var(--card); border: 2px solid var(--partial); }
+.feedback-box .explanation { color: var(--text); margin-top: 6px; font-size: .88rem; }
+.feedback-label { font-weight: 700; font-size: .95rem; display: flex; align-items: center; gap: 6px; }
+.feedback-label.correct { color: var(--correct); }
+.feedback-label.incorrect { color: var(--incorrect); }
+.feedback-label.partial { color: var(--partial); }
+.action-buttons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+/* ===== Results Screen ===== */
+.results-hero { text-align: center; margin-bottom: 20px; }
+.results-hero .big-score {
+  font-size: 3.5rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--correct), var(--primary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.results-hero .big-percent { font-size: 1.2rem; color: var(--text-secondary); }
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.stat-box {
+  text-align: center;
+  padding: 16px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.stat-box .stat-value { font-size: 1.4rem; font-weight: 700; }
+.stat-box .stat-label { font-size: .78rem; color: var(--text-secondary); margin-top: 2px; }
+.wrong-list {
+  max-height: 360px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.wrong-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all .15s;
+  font-size: .88rem;
+}
+.wrong-item:hover { background: var(--bg); }
+.wrong-item .wid { font-weight: 700; color: var(--incorrect); min-width: 24px; }
+.wrong-item .wtext { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wrong-item .wbadge {
+  font-size: .75rem;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--incorrect-bg);
+  color: var(--incorrect);
+  font-weight: 600;
+}
+/* ===== Utility ===== */
+.hidden { display: none !important; }
+.text-center { text-align: center; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+.mt-8 { margin-top: 8px; }
+.timer { font-variant-numeric: tabular-nums; font-size: .85rem; color: var(--text-secondary); }
+/* ===== Responsive ===== */
+@media (max-width: 500px) {
+  .card { padding: 16px; }
+  .card-lg { padding: 20px; }
+  .btn-lg { padding: 12px 24px; font-size: .95rem; }
+  .option-item { padding: 10px 12px; font-size: .88rem; }
+  .results-hero .big-score { font-size: 2.5rem; }
+  .quiz-meta { font-size: .78rem; gap: 6px; }
+  .action-buttons { flex-direction: column; }
+  .action-buttons .btn { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<button class="theme-toggle" id="themeToggle" title="切换深色模式" aria-label="切换深色模式">🌙</button>
+
+<div class="app-container" id="app">
+  <!-- Dynamically rendered -->
+</div>
+
+<script>
+/* =================================================================
+   Java Quiz App — Java 语言程序设计刷题应用
+   Pure HTML/CSS/JS, zero dependencies, works offline
+   题型：单选题 / 判断题 / 填空题
+   ================================================================= */
+
+// ===================== Data Store =====================
+const DataStore = {
+  questions: { single: [], multi: [], judge: [], fill: [] },
+  loaded: false,
+
+  load() {
+    if (this.loaded) return;
+    const raw = window.__QUESTION_BANK__;
+    if (!raw || !Array.isArray(raw)) {
+      throw new Error('题库数据未加载。请确保 questions-data.js 与 index.html 在同一目录。');
+    }
+    const names = { single: '单选题', judge: '判断题', fill: '填空题' };
+    for (const q of raw) {
+      if (this.questions[q.type]) {
+        this.questions[q.type].push({ ...q, typeName: names[q.type] || q.type });
+      }
+    }
+    this.loaded = true;
+  },
+
+  getFiltered(config) {
+    let pool = [];
+    if (config.types.single) pool = pool.concat(this.questions.single);
+    if (config.types.judge) pool = pool.concat(this.questions.judge);
+    if (config.types.fill) pool = pool.concat(this.questions.fill);
+    if (pool.length === 0) pool = [...this.questions.single, ...this.questions.judge, ...this.questions.fill];
+
+    if (config.order === 'random') {
+      const arr = [...pool];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+    return pool;
+  },
+
+  _shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  },
+
+  _pickRandom(arr, n) {
+    return this._shuffle(arr).slice(0, Math.min(n, arr.length));
+  },
+
+  shuffleQuestionOptions(q) {
+    // Only shuffle single/judge option types (not fill)
+    if (q.type === 'fill') return q;
+    const oldOptions = [...q.options];
+    const shuffled = this._shuffle(oldOptions);
+    const oldKeyToText = {};
+    oldOptions.forEach(opt => { oldKeyToText[opt.key] = opt.text; });
+    const textToNewKey = {};
+    const keyChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    shuffled.forEach((opt, idx) => { textToNewKey[opt.text] = keyChars[idx]; });
+    const newOptions = shuffled.map((opt, idx) => ({
+      key: keyChars[idx],
+      text: opt.text
+    }));
+    const newAnswer = q.answer.map(oldKey => textToNewKey[oldKeyToText[oldKey]]).filter(Boolean);
+    return { ...q, options: newOptions, answer: newAnswer };
+  },
+
+  generatePaper(counts = { single: 40, judge: 40, fill: 10 }) {
+    const selected = [];
+    const summary = {};
+
+    for (const type of ['single', 'judge', 'fill']) {
+      const pool = this.questions[type] || [];
+      const n = counts[type] || 0;
+      const picked = this._pickRandom(pool, n);
+      // Shuffle options for single/judge, not for fill
+      const shuffled = type === 'fill'
+        ? picked
+        : picked.map(q => this.shuffleQuestionOptions(q));
+      selected.push(...shuffled);
+      summary[type] = { picked: picked.length, total: pool.length };
+    }
+
+    return {
+      questions: this._shuffle(selected),
+      summary
+    };
+  }
+};
+
+// ===================== Persistence =====================
+const Persister = {
+  KEY_SESSION: 'java_quiz_session',
+  KEY_SETTINGS: 'java_quiz_settings',
+  KEY_WRONG_BANK: 'java_wrong_bank',
+  KEY_FAVORITES: 'java_favorites',
+
+  saveSession(session) {
+    try { localStorage.setItem(this.KEY_SESSION, JSON.stringify(session)); } catch (e) {}
+  },
+  loadSession() {
+    try {
+      const raw = localStorage.getItem(this.KEY_SESSION);
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+  },
+  clearSession() { localStorage.removeItem(this.KEY_SESSION); },
+
+  saveSettings(settings) {
+    try { localStorage.setItem(this.KEY_SETTINGS, JSON.stringify(settings)); } catch (e) {}
+  },
+  loadSettings() {
+    try {
+      const raw = localStorage.getItem(this.KEY_SETTINGS);
+      return raw ? JSON.parse(raw) : {
+        types: { single: true, judge: true, fill: true },
+        order: 'random',
+        mode: 'study'
+      };
+    } catch {
+      return { types: { single: true, judge: true, fill: true }, order: 'random', mode: 'study' };
+    }
+  },
+
+  // Wrong Answer Bank
+  loadWrongBank() {
+    try {
+      const raw = localStorage.getItem(this.KEY_WRONG_BANK);
+      return raw ? JSON.parse(raw) : {};
+    } catch { return {}; }
+  },
+  saveWrongBank(bank) {
+    try { localStorage.setItem(this.KEY_WRONG_BANK, JSON.stringify(bank)); } catch (e) {}
+  },
+  clearWrongBank() { localStorage.removeItem(this.KEY_WRONG_BANK); },
+  mergeWrongAnswers(wrongList) {
+    const bank = this.loadWrongBank();
+    const now = Date.now();
+    for (const item of wrongList) {
+      const q = item.question;
+      if (bank[q.id]) {
+        bank[q.id].times++;
+        bank[q.id].lastWrong = now;
+        bank[q.id].question = q;
+        bank[q.id].userAnswer = item.userAnswer;
+        bank[q.id].correctAnswer = item.correctAnswer;
+      } else {
+        bank[q.id] = {
+          times: 1,
+          lastWrong: now,
+          question: q,
+          userAnswer: item.userAnswer,
+          correctAnswer: item.correctAnswer
+        };
+      }
+    }
+    this.saveWrongBank(bank);
+    return bank;
+  },
+  removeFromWrongBank(id) {
+    const bank = this.loadWrongBank();
+    delete bank[id];
+    this.saveWrongBank(bank);
+  },
+
+  // Favorites
+  loadFavorites() {
+    try {
+      const raw = localStorage.getItem(this.KEY_FAVORITES);
+      return raw ? JSON.parse(raw) : {};
+    } catch { return {}; }
+  },
+  saveFavorites(bank) {
+    try { localStorage.setItem(this.KEY_FAVORITES, JSON.stringify(bank)); } catch (e) {}
+  },
+  toggleFavorite(question) {
+    const bank = this.loadFavorites();
+    if (bank[question.id]) {
+      delete bank[question.id];
+      this.saveFavorites(bank);
+      return false;
+    } else {
+      bank[question.id] = question;
+      this.saveFavorites(bank);
+      return true;
+    }
+  },
+  isFavorite(id) {
+    const bank = this.loadFavorites();
+    return !!bank[id];
+  },
+  clearFavorites() { localStorage.removeItem(this.KEY_FAVORITES); }
+};
+
+// ===================== Quiz Session =====================
+const QuizSession = {
+  config: null,
+  questions: [],
+  currentIndex: 0,
+  answers: {},       // index -> user's answer (array of keys for choice, object for fill)
+  submitted: {},     // index -> true if submitted
+  score: 0,
+  totalPoints: 0,
+  earnedPoints: 0,
+  startTime: 0,
+  elapsedBeforePause: 0,
+  timerInterval: null,
+  currentElapsed: 0,
+
+  init(config, questions) {
+    this.config = { ...config };
+    this.questions = questions;
+    this.currentIndex = 0;
+    this.answers = {};
+    this.submitted = {};
+    this.score = 0;
+    this.totalPoints = 0;
+    this.earnedPoints = 0;
+    this.startTime = Date.now();
+    this.elapsedBeforePause = 0;
+    this.currentElapsed = 0;
+    this.startTimer();
+  },
+
+  startTimer() {
+    this.stopTimer();
+    this.timerInterval = setInterval(() => {
+      this.currentElapsed = Math.floor((Date.now() - this.startTime) / 1000) + this.elapsedBeforePause;
+      const el = document.getElementById('timerDisplay');
+      if (el) el.textContent = formatTime(this.currentElapsed);
+    }, 1000);
+  },
+
+  stopTimer() {
+    if (this.timerInterval) { clearInterval(this.timerInterval); this.timerInterval = null; }
+  },
+
+  toggleOption(key) {
+    if (this.submitted[this.currentIndex] && this.config.mode !== 'exam') return false;
+    const q = this.questions[this.currentIndex];
+    const current = this.answers[this.currentIndex] || [];
+
+    if (q.type === 'single' || q.type === 'judge') {
+      this.answers[this.currentIndex] = [key];
+    } else {
+      // multi: toggle (kept for future use)
+      const idx = current.indexOf(key);
+      if (idx >= 0) current.splice(idx, 1);
+      else current.push(key);
+      this.answers[this.currentIndex] = [...current];
+    }
+    this.save();
+    return true;
+  },
+
+  // Fill-in-blank: set answer for a specific blank
+  setFillAnswer(blankIndex, value) {
+    const idx = this.currentIndex;
+    if (this.submitted[idx] && this.config.mode !== 'exam') return;
+    const current = this.answers[idx] || {};
+    current[blankIndex] = value;
+    this.answers[idx] = current;
+    this.save();
+  },
+
+  submit() {
+    if (this.submitted[this.currentIndex]) return null;
+    const q = this.questions[this.currentIndex];
+
+    if (q.type === 'fill') {
+      // Read fill answers from DOM inputs by order (1-indexed to match blanks)
+      const inputs = document.querySelectorAll('.blank-input');
+      let userFill = {};
+      inputs.forEach((inp, i) => {
+        if (inp.value.trim()) {
+          userFill[i + 1] = inp.value;  // blanks are numbered 1,2,3...
+        }
+      });
+      // Merge with stored answers
+      const stored = this.answers[this.currentIndex] || {};
+      if (Object.keys(userFill).length > 0) {
+        Object.assign(stored, userFill);
+        this.answers[this.currentIndex] = stored;
+      } else if (Object.keys(stored).length > 0) {
+        userFill = stored;
+      }
+
+      const blanks = q.blanks || [];
+      const hasFilled = Object.values(userFill).some(v => v && v.trim());
+      if (!hasFilled) return null;
+
+      this.submitted[this.currentIndex] = true;
+
+      let correctCount = 0;
+      const blankResults = blanks.map(b => {
+        const userAns = (userFill[b.index] || '').trim();
+        const correctAns = b.answer.trim();
+        const isCorrect = userAns === correctAns;
+        if (isCorrect) correctCount++;
+        return {
+          index: b.index,
+          userAnswer: userAns,
+          correctAnswer: correctAns,
+          isCorrect
+        };
+      });
+
+      const total = blanks.length;
+      const pointsPerBlank = q.points / total;
+      const earned = correctCount * pointsPerBlank;
+
+      this.earnedPoints += earned;
+      this.totalPoints += q.points;
+
+      if (correctCount === total) this.score++;
+      // Store blank results for rendering
+      if (!this._fillResults) this._fillResults = {};
+      this._fillResults[this.currentIndex] = blankResults;
+      this.save();
+      return { exact: correctCount === total, partial: correctCount > 0 && correctCount < total, correctCount, total };
+    }
+
+    // Single / Judge
+    const userAnswer = (this.answers[this.currentIndex] || []).sort();
+    const correctAnswer = [...q.answer].sort();
+    if (userAnswer.length === 0) return null;
+
+    this.submitted[this.currentIndex] = true;
+
+    let result;
+    if (q.type === 'multi') {
+      const correctSet = new Set(correctAnswer);
+      const userSet = new Set(userAnswer);
+      const intersection = [...userSet].filter(x => correctSet.has(x));
+      const exact = intersection.length === correctAnswer.length && userAnswer.length === correctAnswer.length;
+      result = {
+        exact,
+        partial: !exact && intersection.length > 0,
+        intersection: intersection.length,
+        total: correctAnswer.length,
+        points: exact ? q.points : (q.points * intersection.length / correctAnswer.length)
+      };
+    } else {
+      result = {
+        exact: userAnswer[0] === correctAnswer[0],
+        partial: false,
+        intersection: userAnswer[0] === correctAnswer[0] ? 1 : 0,
+        total: 1,
+        points: userAnswer[0] === correctAnswer[0] ? q.points : 0
+      };
+    }
+
+    if (result.exact) { this.score++; this.earnedPoints += q.points; }
+    else if (result.partial) { this.earnedPoints += result.points; }
+    this.totalPoints += q.points;
+    this.save();
+    return result;
+  },
+
+  batchSubmitAll() {
+    for (let i = 0; i < this.questions.length; i++) {
+      if (!this.submitted[i]) {
+        const q = this.questions[i];
+        if (q.type === 'fill') {
+          const userFill = this.answers[i] || {};
+          const hasFilled = Object.values(userFill).some(v => v && v.trim());
+          if (!hasFilled) continue;
+        } else {
+          if ((this.answers[i] || []).length === 0) continue;
+        }
+        const prevIdx = this.currentIndex;
+        this.currentIndex = i;
+        this.submit();
+        this.currentIndex = prevIdx;
+      }
+    }
+  },
+
+  getWrongAnswers() {
+    const wrong = [];
+    for (let i = 0; i < this.questions.length; i++) {
+      if (this.submitted[i]) {
+        const q = this.questions[i];
+        if (q.type === 'fill') {
+          const results = this._fillResults ? this._fillResults[i] : null;
+          if (results && results.some(r => !r.isCorrect)) {
+            wrong.push({
+              index: i,
+              question: q,
+              userAnswer: results.map(r => r.userAnswer),
+              correctAnswer: results.map(r => r.correctAnswer),
+              fillResults: results
+            });
+          }
+        } else {
+          const userAnswer = (this.answers[i] || []).sort();
+          const correctAnswer = [...q.answer].sort();
+          const exact = userAnswer.join(',') === correctAnswer.join(',');
+          if (!exact) {
+            wrong.push({ index: i, question: q, userAnswer, correctAnswer });
+          }
+        }
+      }
+    }
+    return wrong;
+  },
+
+  getStats() {
+    let total = 0, correct = 0;
+    const byType = { single: { total: 0, correct: 0 }, judge: { total: 0, correct: 0 }, fill: { total: 0, correct: 0 } };
+    for (let i = 0; i < this.questions.length; i++) {
+      if (this.submitted[i]) {
+        total++;
+        const q = this.questions[i];
+        byType[q.type].total++;
+        if (q.type === 'fill') {
+          const results = this._fillResults ? this._fillResults[i] : null;
+          if (results && results.every(r => r.isCorrect)) { correct++; byType[q.type].correct++; }
+        } else {
+          const ua = (this.answers[i] || []).sort().join(',');
+          const ca = [...q.answer].sort().join(',');
+          if (ua === ca) { correct++; byType[q.type].correct++; }
+        }
+      }
+    }
+    return { total, correct, byType };
+  },
+
+  hasUnfinished() {
+    const count = this.config?.mode === 'exam'
+      ? Object.keys(this.answers).filter(k => {
+          const ans = this.answers[k];
+          if (ans && typeof ans === 'object' && !Array.isArray(ans)) {
+            return Object.values(ans).some(v => v && v.trim());
+          }
+          return (ans || []).length > 0;
+        }).length
+      : Object.keys(this.submitted).length;
+    return count > 0 && count < this.questions.length;
+  },
+
+  getProgress() {
+    return {
+      answered: Object.keys(this.submitted).length,
+      total: this.questions.length
+    };
+  },
+
+  toJSON() {
+    return {
+      config: this.config,
+      questions: this.questions,
+      currentIndex: this.currentIndex,
+      answers: this.answers,
+      submitted: this.submitted,
+      score: this.score,
+      totalPoints: this.totalPoints,
+      earnedPoints: this.earnedPoints,
+      startTime: this.startTime,
+      elapsedBeforePause: this.currentElapsed,
+      _fillResults: this._fillResults
+    };
+  },
+
+  fromJSON(data) {
+    this.config = data.config;
+    this.questions = data.questions;
+    this.currentIndex = data.currentIndex || 0;
+    this.answers = data.answers || {};
+    this.submitted = data.submitted || {};
+    this.score = data.score || 0;
+    this.totalPoints = data.totalPoints || 0;
+    this.earnedPoints = data.earnedPoints || 0;
+    this.elapsedBeforePause = data.elapsedBeforePause || 0;
+    this._fillResults = data._fillResults || {};
+    this.startTime = Date.now();
+    this.currentElapsed = this.elapsedBeforePause;
+  },
+
+  save() {
+    Persister.saveSession(this.toJSON());
+  },
+
+  isComplete() {
+    return Object.keys(this.submitted).length >= this.questions.length;
+  }
+};
+
+// ===================== Renderer =====================
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => document.querySelectorAll(sel);
+
+function formatTime(seconds) {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  if (h > 0) return `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  return `${m}:${String(s).padStart(2,'0')}`;
+}
+
+const typeLabels = { single: '单选题', judge: '判断题', fill: '填空题' };
+const typeColors = { single: '#e76f00', judge: '#059669', fill: '#7c3aed' };
+
+function renderConfig() {
+  const settings = Persister.loadSettings();
+  const session = Persister.loadSession();
+  const hasResume = session && session.submitted && Object.keys(session.submitted).length > 0
+                    && session.questions && Object.keys(session.submitted).length < session.questions.length;
+
+  let html = `
+    <div class="app-header">
+      <h1>☕ Java 语言程序设计</h1>
+      <div class="subtitle">Java Language Programming — 机考复习题库</div>
+    </div>
+    <div class="card card-lg">
+      <div class="config-grid">
+        <div>
+          <div class="section-label">📋 题型选择</div>
+          <div class="type-checkboxes mt-12">
+            <label class="type-chip">
+              <input type="checkbox" data-type="single" ${settings.types.single ? 'checked' : ''} onchange="updateConfigTotal()">
+              <span class="chip-label">单选题 (${DataStore.questions.single.length})</span>
+            </label>
+            <label class="type-chip">
+              <input type="checkbox" data-type="judge" ${settings.types.judge ? 'checked' : ''} onchange="updateConfigTotal()">
+              <span class="chip-label">判断题 (${DataStore.questions.judge.length})</span>
+            </label>
+            <label class="type-chip">
+              <input type="checkbox" data-type="fill" ${settings.types.fill ? 'checked' : ''} onchange="updateConfigTotal()">
+              <span class="chip-label">填空题 (${DataStore.questions.fill.length})</span>
+            </label>
+          </div>
+          <div class="total-badge mt-12" id="configTotal">共 ${countSelected()} 题</div>
+        </div>
+
+        <div>
+          <div class="section-label">🔀 题目顺序</div>
+          <div class="radio-group mt-12">
+            <label><input type="radio" name="order" value="random" ${settings.order === 'random' ? 'checked' : ''}> 随机打乱</label>
+            <label><input type="radio" name="order" value="sequential" ${settings.order === 'sequential' ? 'checked' : ''}> 按序练习</label>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-label">🎯 练习模式</div>
+          <div class="radio-group mt-12">
+            <label><input type="radio" name="mode" value="study" ${settings.mode === 'study' ? 'checked' : ''}> 刷题模式（即时反馈）</label>
+            <label><input type="radio" name="mode" value="exam" ${settings.mode === 'exam' ? 'checked' : ''}> 考试模式（最后批改）</label>
+          </div>
+        </div>
+      </div>
+  `;
+
+  if (hasResume) {
+    const answered = Object.keys(session.submitted).length;
+    const total = session.questions.length;
+    html += `
+      <div class="resume-banner mt-16">
+        <span>⚡ 检测到未完成的会话（已完成 ${answered}/${total}）</span>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-outline btn-sm" onclick="resumeSession()">恢复</button>
+          <button class="btn btn-ghost btn-sm" onclick="clearResume()">重新开始</button>
+        </div>
+      </div>
+    `;
+  }
+
+  html += `
+      <div class="mt-16 text-center" style="display:flex;flex-direction:column;align-items:center;gap:10px">
+        <button class="btn btn-primary btn-lg" onclick="startQuiz()">▶ 开始刷题</button>
+        <button class="btn btn-accent btn-lg" onclick="renderPaperConfig()">
+          📋 智能组卷（单选40·判断40·填空10·选项乱序）
+        </button>
+        <button class="btn btn-outline" onclick="renderWrongBank()">
+          📝 错题库 (${Object.keys(Persister.loadWrongBank()).length})
+        </button>
+        <button class="btn btn-outline" onclick="renderFavorites()">
+          ⭐ 收藏题库 (${Object.keys(Persister.loadFavorites()).length})
+        </button>
+      </div>
+    </div>
+  `;
+
+  $('#app').innerHTML = html;
+}
+
+function goHome() {
+  QuizSession.stopTimer();
+  QuizSession.save();
+  wrongBankFilter = 'all';
+  reviewList = [];
+  renderConfig();
+}
+
+function countSelected() {
+  const settings = Persister.loadSettings();
+  let count = 0;
+  ['single', 'judge', 'fill'].forEach(type => {
+    if (settings.types[type]) {
+      count += DataStore.questions[type]?.length || 0;
+    }
+  });
+  return count;
+}
+
+function updateConfigTotal() {
+  const checks = $$('.type-chip input');
+  let count = 0;
+  if (checks.length > 0) {
+    checks.forEach(cb => {
+      if (cb.checked) {
+        const type = cb.dataset.type;
+        count += DataStore.questions[type]?.length || 0;
+      }
+    });
+  }
+  const el = $('#configTotal');
+  if (el) el.textContent = `共 ${count} 题`;
+}
+
+function getConfig() {
+  const types = {};
+  $$('.type-chip input').forEach(cb => { types[cb.dataset.type] = cb.checked; });
+  const orderEl = $('input[name="order"]:checked');
+  const modeEl = $('input[name="mode"]:checked');
+  return {
+    types,
+    order: orderEl ? orderEl.value : 'random',
+    mode: modeEl ? modeEl.value : 'study'
+  };
+}
+
+function resumeSession() {
+  const data = Persister.loadSession();
+  if (!data || !data.questions) return;
+  QuizSession.fromJSON(data);
+  renderQuiz();
+}
+
+function clearResume() {
+  Persister.clearSession();
+  renderConfig();
+}
+
+function startQuiz() {
+  const config = getConfig();
+  let total = 0;
+  if (config.types.single) total += DataStore.questions.single.length;
+  if (config.types.judge) total += DataStore.questions.judge.length;
+  if (config.types.fill) total += DataStore.questions.fill.length;
+  if (total === 0) { alert('请至少选择一种题型！'); return; }
+
+  Persister.saveSettings(config);
+  Persister.clearSession();
+
+  const questions = DataStore.getFiltered(config);
+  QuizSession.init(config, questions);
+  renderQuiz();
+}
+
+// ===================== Paper Generation =====================
+let paperMode = 'study';
+
+function renderPaperConfig() {
+  const modeEl = $('input[name="mode"]:checked');
+  paperMode = modeEl ? modeEl.value : 'study';
+
+  const singleTotal = DataStore.questions.single.length;
+  const judgeTotal = DataStore.questions.judge.length;
+  const fillTotal = DataStore.questions.fill.length;
+  const pickSingle = Math.min(40, singleTotal);
+  const pickJudge = Math.min(40, judgeTotal);
+  const pickFill = Math.min(10, fillTotal);
+  const total = pickSingle + pickJudge + pickFill;
+
+  const typeInfo = [
+    { type: 'single', label: '单选题', icon: '📌', color: '#e76f00', total: singleTotal, pick: pickSingle },
+    { type: 'judge', label: '判断题', icon: '✅', color: '#059669', total: judgeTotal, pick: pickJudge },
+    { type: 'fill', label: '填空题', icon: '✏️', color: '#7c3aed', total: fillTotal, pick: pickFill }
+  ];
+
+  let html = `
+    <div class="app-header">
+      <h1>📋 智能组卷</h1>
+      <div class="subtitle">从各题型随机抽取题目 · 选项自动乱序 · 题型随机混合</div>
+    </div>
+    <div class="card card-lg">
+      <div class="section-label">📊 组卷规则</div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:16px">
+  `;
+
+  for (const info of typeInfo) {
+    const pct = info.total > 0 ? Math.round((info.pick / info.total) * 100) : 0;
+    html += `
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:${info.color}10;border-radius:10px;border-left:4px solid ${info.color}">
+        <span style="font-size:1.5rem">${info.icon}</span>
+        <div style="flex:1">
+          <div style="font-weight:600">${info.label}</div>
+          <div style="font-size:.8rem;color:var(--text-secondary)">
+            题库共 <strong>${info.total}</strong> 题 → 随机抽取 <strong style="color:${info.color}">${info.pick}</strong> 题（${pct}%）
+          </div>
+        </div>
+        <div style="width:80px;height:8px;background:var(--border);border-radius:4px;overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:${info.color};border-radius:4px;transition:width .5s"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  const maxPoints = pickSingle * 1.0 + pickJudge * 0.5 + pickFill; // rough estimate
+
+  html += `
+      </div>
+      <div class="total-badge mt-16" style="text-align:center">📝 组卷总计：<strong>${total}</strong> 题</div>
+      <div class="total-badge mt-8" style="text-align:center;background:var(--primary-light);color:var(--primary)">
+        🎯 练习模式：<strong>${paperMode === 'exam' ? '考试模式（最后批改）' : '刷题模式（即时反馈）'}</strong>
+      </div>
+
+      <div class="section-label mt-16">🎲 附加说明</div>
+      <ul style="margin-top:8px;padding-left:20px;color:var(--text-secondary);font-size:.9rem;line-height:2">
+        <li>单选/判断题的 <strong>选项顺序会被随机打乱</strong></li>
+        <li>填空题题干保持不变，需手动输入答案</li>
+        <li>三种题型 <strong>混合随机排列</strong>，模拟机考</li>
+        <li>填空题每空分值按题目均分</li>
+      </ul>
+
+      <div class="mt-16 text-center" style="display:flex;gap:10px;justify-content:center">
+        <button class="btn btn-ghost" onclick="goHome()">← 返回</button>
+        <button class="btn btn-primary btn-lg" onclick="startPaperQuiz()" style="background:linear-gradient(135deg,#dc2626,#e76f00)">
+          🎯 开始组卷（${total}题）
+        </button>
+      </div>
+    </div>
+  `;
+
+  $('#app').innerHTML = html;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function startPaperQuiz() {
+  const paper = DataStore.generatePaper({ single: 40, judge: 40, fill: 10 });
+  if (paper.questions.length === 0) {
+    alert('题库为空，无法组卷！请先确保题库数据已加载。');
+    return;
+  }
+
+  Persister.clearSession();
+
+  const config = {
+    types: { single: true, judge: true, fill: true },
+    order: 'random',
+    mode: paperMode,
+    isPaper: true
+  };
+  Persister.saveSettings(config);
+
+  QuizSession.init(config, paper.questions);
+  renderQuiz();
+}
+
+// ===================== Quiz Rendering =====================
+function renderQuiz() {
+  const q = QuizSession.questions[QuizSession.currentIndex];
+  if (!q) { renderResults(); return; }
+
+  const idx = QuizSession.currentIndex;
+  const total = QuizSession.questions.length;
+  const submitted = QuizSession.submitted[idx];
+  const userAnswer = QuizSession.answers[idx] || [];
+  const answeredCount = QuizSession.config.mode === 'exam'
+    ? Object.keys(QuizSession.answers).filter(k => {
+        const ans = QuizSession.answers[k];
+        if (ans && typeof ans === 'object' && !Array.isArray(ans)) {
+          return Object.values(ans).some(v => v && v.trim());
+        }
+        return (ans || []).length > 0;
+      }).length
+    : Object.keys(QuizSession.submitted).length;
+  const progress = (answeredCount / total) * 100;
+
+  QuizSession.startTimer();
+
+  let html = `
+    <div class="header-bar">
+      <button class="btn btn-ghost btn-sm" onclick="confirmExit()">← 返回</button>
+      <span class="timer" id="timerDisplay">${formatTime(QuizSession.currentElapsed)}</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+    <div class="quiz-topbar">
+      <div class="quiz-meta">
+        <span class="badge" style="background:${typeColors[q.type]}20;color:${typeColors[q.type]}">${typeLabels[q.type]}</span>
+        <span>第 <strong>${idx + 1}</strong> / ${total} 题</span>
+      </div>
+      <div class="score-display">✅ ${QuizSession.score} · 📊 ${QuizSession.earnedPoints.toFixed(1)}分</div>
+    </div>
+    <div class="card card-lg">
+      <div class="question-header">
+        <span class="question-number">#${idx + 1}</span>
+        <span class="question-points">${q.points.toFixed(1)} 分</span>
+        <button class="fav-btn${Persister.isFavorite(q.id) ? ' active' : ''}" onclick="event.stopPropagation();toggleFav(QuizSession.questions[QuizSession.currentIndex])" title="${Persister.isFavorite(q.id) ? '取消收藏' : '收藏此题'}">${Persister.isFavorite(q.id) ? '★' : '☆'}</button>
+      </div>
+      <div class="question-text">${renderQuestionContent(q, idx, submitted, userAnswer)}</div>
+      ${q.type !== 'fill' ? `<div class="options-list">${renderOptions(q, idx, submitted, userAnswer)}</div>` : ''}
+      ${renderFeedback(q, idx, submitted, userAnswer)}
+      <div class="action-buttons">
+        ${renderActionButtons(q, idx, submitted, userAnswer, total)}
+      </div>
+    </div>
+  `;
+
+  $('#app').innerHTML = html;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderQuestionContent(q, idx, submitted, userAnswer) {
+  let text = escapeHtml(q.question);
+
+  if (q.type === 'fill') {
+    // Replace blank markers with input fields
+    // Match patterns like ____(1), ______(2), _________(3) etc.
+    text = text.replace(/_{2,}\s*\((\d+)\)/g, (match, num) => {
+      const blankResult = getFillBlankResult(idx, parseInt(num));
+      const isSubmitted = !!submitted;
+      const val = userAnswer && userAnswer[parseInt(num)] ? escapeHtml(userAnswer[parseInt(num)]) : '';
+
+      let cls = '';
+      if (isSubmitted && blankResult) {
+        cls = blankResult.isCorrect ? 'correct' : 'incorrect';
+      }
+
+      return `<input type="text" class="blank-input ${cls}"
+        data-blank="${num}"
+        placeholder="(${num})"
+        value="${val}"
+        ${isSubmitted ? 'disabled' : ''}
+        oninput="onFillInput(event, ${parseInt(num)})"
+        onkeydown="onFillKeydown(event)">`;
+    });
+
+    // Replace newlines with <br> for code display
+    text = text.replace(/\n/g, '<br>');
+    return text;
+  }
+
+  // For single/judge with code, handle newlines
+  if (text.includes('\n')) {
+    text = text.replace(/\n/g, '<br>');
+  }
+  return text;
+}
+
+function getFillBlankResult(idx, blankIndex) {
+  if (QuizSession._fillResults && QuizSession._fillResults[idx]) {
+    return QuizSession._fillResults[idx].find(r => r.index === blankIndex);
+  }
+  return null;
+}
+
+function onFillInput(event, blankIndex) {
+  // Derive blank index from DOM order if not provided correctly
+  if (typeof blankIndex !== 'number' || isNaN(blankIndex)) {
+    const allInputs = document.querySelectorAll('.blank-input');
+    blankIndex = Array.from(allInputs).indexOf(event.target) + 1;
+  }
+  const idx = QuizSession.currentIndex;
+  if (!QuizSession.answers[idx]) QuizSession.answers[idx] = {};
+  QuizSession.answers[idx][blankIndex] = event.target.value;
+  QuizSession.save();
+}
+
+function onFillKeydown(event) {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    // Don't submit on Enter in fill inputs; let user type freely
+    // User can click submit button instead
+  }
+}
+
+function renderOptions(q, idx, submitted, userAnswer) {
+  const isSubmitted = !!submitted;
+  const isExam = QuizSession.config.mode === 'exam';
+  const correctAnswer = q.answer;
+
+  if (isSubmitted && isExam) {
+    return q.options.map(opt => {
+      const selected = (Array.isArray(userAnswer) ? userAnswer : []).includes(opt.key);
+      return `
+        <div class="option-item ${selected ? 'selected' : ''}">
+          <span class="option-key">${opt.key}</span>
+          <span class="option-text">${escapeHtml(opt.text)}</span>
+          ${selected ? '<span class="option-icon" style="color:var(--primary)">●</span>' : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  return q.options.map(opt => {
+    let cls = '';
+    let icon = '';
+
+    if (isSubmitted) {
+      const userHas = (Array.isArray(userAnswer) ? userAnswer : []).includes(opt.key);
+      const isCorrect = correctAnswer.includes(opt.key);
+
+      if (isCorrect && userHas) {
+        cls = 'correct';
+        icon = '<span class="option-icon">✓</span>';
+      } else if (isCorrect && !userHas) {
+        cls = 'correct';
+        icon = '<span class="option-icon" style="opacity:0.4">◯</span>';
+      } else if (!isCorrect && userHas) {
+        cls = 'incorrect';
+        icon = '<span class="option-icon">✗</span>';
+      }
+    } else if ((Array.isArray(userAnswer) ? userAnswer : []).includes(opt.key)) {
+      cls = 'selected';
+    }
+
+    return `
+      <div class="option-item ${cls}" onclick="selectOption('${opt.key}')" data-key="${opt.key}">
+        <span class="option-key">${opt.key}</span>
+        <span class="option-text">${escapeHtml(opt.text)}</span>
+        ${icon}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderFeedback(q, idx, submitted, userAnswer) {
+  if (!submitted) return '';
+  if (QuizSession.config.mode === 'exam') return '';
+
+  if (q.type === 'fill') {
+    const results = QuizSession._fillResults ? QuizSession._fillResults[idx] : null;
+    if (!results) return '';
+
+    const correctCount = results.filter(r => r.isCorrect).length;
+    const total = results.length;
+    const allCorrect = correctCount === total;
+
+    let cls, label;
+    if (allCorrect) {
+      cls = 'correct';
+      label = '✅ 全部正确！';
+    } else if (correctCount > 0) {
+      cls = 'partial';
+      label = `⚠️ 部分正确（${correctCount}/${total}）`;
+    } else {
+      cls = 'incorrect';
+      label = '❌ 全部错误';
+    }
+
+    const detailHtml = results.map(r => {
+      const icon = r.isCorrect ? '✅' : '❌';
+      return `<div style="margin-top:4px">${icon} 空(${r.index}): <strong>${escapeHtml(r.correctAnswer)}</strong> ${r.isCorrect ? '' : `(你的答案: ${escapeHtml(r.userAnswer || '未填')})`}</div>`;
+    }).join('');
+
+    return `
+      <div class="feedback-box ${cls}">
+        <div class="feedback-label ${cls}">${label}</div>
+        ${detailHtml}
+        <div class="explanation" style="margin-top:8px">💡 ${escapeHtml(q.explanation || '暂无解析')}</div>
+      </div>
+    `;
+  }
+
+  // Single/Judge
+  const correctAnswer = q.answer;
+  let result;
+  if (q.type === 'multi') {
+    const correctSet = new Set(correctAnswer);
+    const userSet = new Set(Array.isArray(userAnswer) ? userAnswer : []);
+    const intersection = [...userSet].filter(x => correctSet.has(x));
+    const exact = intersection.length === correctAnswer.length && userAnswer.length === correctAnswer.length;
+    result = { exact, partial: !exact && intersection.length > 0, intersection: intersection.length, total: correctAnswer.length };
+  } else {
+    const ua = (Array.isArray(userAnswer) ? userAnswer : []);
+    result = { exact: ua[0] === correctAnswer[0], partial: false, intersection: ua[0] === correctAnswer[0] ? 1 : 0, total: 1 };
+  }
+
+  let cls, label, detail;
+  if (result.exact) {
+    cls = 'correct';
+    label = '✅ 回答正确！';
+    detail = `+${q.points} 分`;
+  } else if (result.partial) {
+    cls = 'partial';
+    label = `⚠️ 部分正确（${result.intersection}/${result.total}）`;
+    detail = `漏选: ${correctAnswer.filter(k => !(Array.isArray(userAnswer) ? userAnswer : []).includes(k)).join(', ')} | 多选: ${(Array.isArray(userAnswer) ? userAnswer : []).filter(k => !correctAnswer.includes(k)).join(', ')}`;
+  } else {
+    cls = 'incorrect';
+    label = '❌ 回答错误';
+    detail = `正确答案: ${correctAnswer.join(', ')}`;
+  }
+
+  return `
+    <div class="feedback-box ${cls}">
+      <div class="feedback-label ${cls}">${label} <span style="font-weight:400;font-size:.85rem">${detail}</span></div>
+      <div class="explanation">💡 ${escapeHtml(q.explanation || '暂无解析')}</div>
+    </div>
+  `;
+}
+
+function renderActionButtons(q, idx, submitted, userAnswer, total) {
+  const isFirst = idx === 0;
+  const isLast = idx === total - 1;
+  const isExam = QuizSession.config.mode === 'exam';
+
+  if (!submitted) {
+    const submitLabel = isExam ? (isLast ? '📊 交卷' : '确认并继续 →') : '提交答案';
+    // For fill questions, always enable submit (user can type anytime);
+    // for choice questions, require at least one option selected
+    let canSubmit = true;
+    if (q.type !== 'fill') {
+      canSubmit = (Array.isArray(userAnswer) ? userAnswer : []).length > 0;
+    }
+    return `
+      <button class="btn btn-outline" onclick="skipQuestion()">跳过</button>
+      <button class="btn btn-primary" onclick="submitAnswer()" ${!canSubmit ? 'disabled' : ''}>${submitLabel}</button>
+    `;
+  }
+
+  let btns = '';
+  if (!isFirst) {
+    btns += `<button class="btn btn-outline" onclick="prevQuestion()">← 上一题</button>`;
+  }
+  if (isLast) {
+    btns += `<button class="btn btn-primary" onclick="finishQuiz()">📊 交卷</button>`;
+  } else {
+    btns += `<button class="btn btn-primary" onclick="nextQuestion()">下一题 →</button>`;
+  }
+  return btns;
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+// ===================== Quiz Actions =====================
+function selectOption(key) {
+  if (QuizSession.submitted[QuizSession.currentIndex] && QuizSession.config.mode !== 'exam') return;
+  QuizSession.toggleOption(key);
+  if (QuizSession.config.mode === 'exam' && QuizSession.submitted[QuizSession.currentIndex]) {
+    // Don't un-submit, just update the answer
+  }
+  renderQuiz();
+}
+
+function submitAnswer() {
+  const isExam = QuizSession.config.mode === 'exam';
+  if (isExam) {
+    const idx = QuizSession.currentIndex;
+    const q = QuizSession.questions[idx];
+    let hasAnswer = false;
+    if (q.type === 'fill') {
+      const ua = QuizSession.answers[idx] || {};
+      hasAnswer = Object.values(ua).some(v => v && v.trim());
+    } else {
+      hasAnswer = (QuizSession.answers[idx] || []).length > 0;
+    }
+    if (!hasAnswer) { showToast('请先作答再继续'); return; }
+    QuizSession.save();
+    if (idx >= QuizSession.questions.length - 1) {
+      finishQuiz();
+    } else {
+      nextQuestion();
+    }
+  } else {
+    try {
+      const q = QuizSession.questions[QuizSession.currentIndex];
+      const result = QuizSession.submit();
+      if (result === null) {
+        if (q.type === 'fill') {
+          // Debug: check what's happening
+          const inputs = document.querySelectorAll('.blank-input');
+          const domValues = [];
+          inputs.forEach(inp => {
+            domValues.push('(' + inp.dataset.blank + ')"' + inp.value + '"');
+          });
+          const stored = QuizSession.answers[QuizSession.currentIndex];
+          const storedStr = stored ? Object.entries(stored).map(([k,v]) => '(' + k + ')"' + v + '"').join(', ') : '空';
+          showToast('未检测到答案。DOM(' + inputs.length + '个框): [' + (domValues.join(', ') || '无') + '] 存储: [' + storedStr + ']', 5000);
+        }
+        return;
+      }
+      renderQuiz();
+    } catch (err) {
+      console.error('submit error:', err);
+      showToast('提交出错: ' + err.message);
+    }
+  }
+}
+
+// Simple toast notification
+function showToast(msg, duration) {
+  // Remove existing toast
+  const old = document.querySelector('.toast-msg');
+  if (old) old.remove();
+  const toast = document.createElement('div');
+  toast.className = 'toast-msg';
+  toast.textContent = msg;
+  Object.assign(toast.style, {
+    position: 'fixed', bottom: '24px', left: '50%', transform: 'translateX(-50%)',
+    background: 'var(--text)', color: 'var(--bg)', padding: '10px 24px',
+    borderRadius: '20px', fontSize: '.88rem', fontWeight: 600,
+    zIndex: '999', transition: 'opacity .3s', opacity: '0',
+    boxShadow: '0 4px 12px rgba(0,0,0,.2)'
+  });
+  document.body.appendChild(toast);
+  requestAnimationFrame(() => { toast.style.opacity = '1'; });
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    setTimeout(() => { if (toast.parentNode) toast.remove(); }, 300);
+  }, duration || 2000);
+}
+
+function skipQuestion() {
+  QuizSession.currentIndex++;
+  if (QuizSession.currentIndex >= QuizSession.questions.length) {
+    QuizSession.currentIndex = QuizSession.questions.length - 1;
+  }
+  renderQuiz();
+}
+
+function nextQuestion() {
+  QuizSession.currentIndex++;
+  if (QuizSession.currentIndex >= QuizSession.questions.length) {
+    renderResults();
+    return;
+  }
+  renderQuiz();
+}
+
+function prevQuestion() {
+  if (QuizSession.currentIndex > 0) {
+    QuizSession.currentIndex--;
+    renderQuiz();
+  }
+}
+
+function confirmExit() {
+  if (QuizSession.hasUnfinished()) {
+    if (confirm('确定要退出吗？当前进度已自动保存，下次可以恢复。')) {
+      goHome();
+    }
+  } else {
+    goHome();
+  }
+}
+
+function finishQuiz() {
+  QuizSession.stopTimer();
+  if (QuizSession.config.mode === 'exam') {
+    QuizSession.batchSubmitAll();
+  }
+  renderResults();
+}
+
+// ===================== Results =====================
+function renderResults(reviewMode) {
+  QuizSession.stopTimer();
+  Persister.clearSession();
+
+  const stats = QuizSession.getStats();
+  const answered = stats.total;
+  const correct = stats.correct;
+  const percent = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+  const wrongList = QuizSession.getWrongAnswers();
+  const elapsed = QuizSession.currentElapsed;
+
+  if (wrongList.length > 0) {
+    Persister.mergeWrongAnswers(wrongList);
+  }
+
+  let html = `
+    <div class="app-header">
+      <h1>📊 练习完成！</h1>
+      <div class="subtitle">用时 ${formatTime(elapsed)}</div>
+    </div>
+    <div class="card card-lg">
+      <div class="results-hero">
+        <div class="big-score">${correct}/${answered}</div>
+        <div class="big-percent">正确率 ${percent}%</div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-value" style="color:var(--primary)">${QuizSession.earnedPoints.toFixed(1)}</div>
+          <div class="stat-label">得分</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value">${answered}</div>
+          <div class="stat-label">已答</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" style="color:var(--correct)">${correct}</div>
+          <div class="stat-label">正确</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" style="color:var(--incorrect)">${wrongList.length}</div>
+          <div class="stat-label">错题</div>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        ${['single','judge','fill'].map(t => {
+          const s = stats.byType[t];
+          if (s.total === 0) return '';
+          const p = Math.round((s.correct/s.total)*100);
+          return `
+            <div class="stat-box">
+              <div class="stat-value" style="font-size:1.1rem;color:${typeColors[t]}">${s.correct}/${s.total}</div>
+              <div class="stat-label">${typeLabels[t]} ${p}%</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      ${wrongList.length > 0 ? `
+      <div class="section-label mt-16">📝 错题列表</div>
+      <div class="wrong-list mt-12">
+        ${wrongList.map(w => `
+          <div class="wrong-item" onclick="startReview(${w.index})">
+            <span class="wid">#${w.index + 1}</span>
+            <span class="wtext">${escapeHtml(w.question.question.substring(0, 50))}</span>
+            <span class="wbadge">${typeLabels[w.question.type]}</span>
+          </div>
+        `).join('')}
+      </div>
+      ` : `<div class="text-center mt-16" style="color:var(--correct);font-size:1.1rem">🎉 全部正确！太棒了！</div>`}
+
+      <div class="action-buttons mt-16">
+        ${wrongList.length > 0 ? `<button class="btn btn-outline" onclick="startReview(-1)">📝 复习错题 (${wrongList.length})</button>` : ''}
+        <button class="btn btn-outline" onclick="retryWrong()" ${wrongList.length === 0 ? 'disabled' : ''}>🔄 重做错题</button>
+        <button class="btn btn-outline" onclick="retryAll()">🔁 重新开始</button>
+        <button class="btn btn-primary" onclick="goHome()">🏠 返回首页</button>
+      </div>
+    </div>
+  `;
+
+  $('#app').innerHTML = html;
+}
+
+// ===================== Review Mode =====================
+let reviewList = [];
+let reviewIndex = 0;
+
+function startReview(startIdx) {
+  reviewList = QuizSession.getWrongAnswers();
+  if (reviewList.length === 0) return;
+  reviewIndex = startIdx >= 0 ? reviewList.findIndex(w => w.index === startIdx) : 0;
+  if (reviewIndex < 0) reviewIndex = 0;
+  renderReviewCard();
+}
+
+function renderReviewCard() {
+  if (reviewList.length === 0) { renderResults(); return; }
+  const item = reviewList[reviewIndex];
+  const q = item.question;
+
+  let questionContent;
+  if (q.type === 'fill') {
+    let text = escapeHtml(q.question);
+    text = text.replace(/_{2,}\s*\((\d+)\)/g, (match, num) => {
+      if (item.fillResults) {
+        const fr = item.fillResults.find(r => r.index === parseInt(num));
+        if (fr) {
+          const cls = fr.isCorrect ? 'correct' : 'incorrect';
+          const display = fr.isCorrect ? fr.correctAnswer : `${fr.userAnswer || '未填'} → ${fr.correctAnswer}`;
+          return `<input type="text" class="blank-input ${cls}" value="${escapeHtml(display)}" disabled>`;
+        }
+      }
+      return match;
+    });
+    text = text.replace(/\n/g, '<br>');
+    questionContent = text;
+  } else {
+    questionContent = escapeHtml(q.question);
+  }
+
+  let html = `
+    <div class="header-bar">
+      <button class="btn btn-ghost btn-sm" onclick="renderResults()">← 返回结果</button>
+      <span style="font-size:.85rem;color:var(--text-secondary)">复习 ${reviewIndex + 1}/${reviewList.length}</span>
+    </div>
+    <div class="card card-lg">
+      <div class="question-header">
+        <span class="question-number">#${item.index + 1}</span>
+        <span class="badge" style="background:${typeColors[q.type]}20;color:${typeColors[q.type]}">${typeLabels[q.type]}</span>
+        <button class="fav-btn${Persister.isFavorite(q.id) ? ' active' : ''}" onclick="event.stopPropagation();toggleFav(q)" title="${Persister.isFavorite(q.id) ? '取消收藏' : '收藏此题'}">${Persister.isFavorite(q.id) ? '★' : '☆'}</button>
+      </div>
+      <div class="question-text">${questionContent}</div>
+  `;
+
+  if (q.type !== 'fill') {
+    html += `<div class="options-list">
+      ${q.options.map(opt => {
+        const isCorrectAnswer = q.answer.includes(opt.key);
+        const userChose = (item.userAnswer || []).includes(opt.key);
+        let cls = '';
+        let icon = '';
+        if (isCorrectAnswer && userChose) { cls = 'correct'; icon = '✓'; }
+        else if (isCorrectAnswer) { cls = 'correct'; icon = '✓'; }
+        else if (userChose) { cls = 'incorrect'; icon = '✗'; }
+
+        return `
+          <div class="option-item ${cls}">
+            <span class="option-key">${opt.key}</span>
+            <span class="option-text">${escapeHtml(opt.text)}</span>
+            ${icon ? `<span class="option-icon">${icon}</span>` : ''}
+          </div>
+        `;
+      }).join('')}
+    </div>`;
+  }
+
+  const wrongLabel = q.type === 'fill'
+    ? '❌ 答案对比'
+    : `❌ 你的答案: ${(item.userAnswer || []).join(', ')} | 正确答案: ${(item.correctAnswer || []).join(', ')}`;
+
+  html += `
+      <div class="feedback-box incorrect">
+        <div class="feedback-label">${wrongLabel}</div>
+        <div class="explanation">💡 ${escapeHtml(q.explanation || '暂无解析')}</div>
+      </div>
+      <div class="action-buttons">
+        <button class="btn btn-outline" onclick="reviewPrev()" ${reviewIndex === 0 ? 'disabled' : ''}>← 上一题</button>
+        <button class="btn btn-outline" onclick="reviewNext()" ${reviewIndex >= reviewList.length - 1 ? 'disabled' : ''}>下一题 →</button>
+      </div>
+    </div>
+  `;
+
+  $('#app').innerHTML = html;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function reviewPrev() {
+  if (reviewIndex > 0) { reviewIndex--; renderReviewCard(); }
+}
+function reviewNext() {
+  if (reviewIndex < reviewList.length - 1) { reviewIndex++; renderReviewCard(); }
+}
+
+function retryWrong() {
+  const wrongItems = QuizSession.getWrongAnswers();
+  if (wrongItems.length === 0) { alert('没有错题！'); return; }
+
+  const config = {
+    types: { single: true, judge: true, fill: true },
+    order: QuizSession.config.order,
+    mode: QuizSession.config.mode
+  };
+  QuizSession.init(config, wrongItems.map(w => w.question));
+  renderQuiz();
+}
+
+function retryAll() {
+  const config = { ...QuizSession.config };
+  const questions = DataStore.getFiltered(config);
+  QuizSession.init(config, questions);
+  renderQuiz();
+}
+
+// ===================== Wrong Answer Bank (Persistent) =====================
+let wrongBankFilter = 'all';
+
+function getWrongBankTypeLabel(type) {
+  return typeLabels[type] || type;
+}
+function getWrongBankTypeColor(type) {
+  return typeColors[type] || '#e76f00';
+}
+
+function filterWrongBank(entries) {
+  if (wrongBankFilter === 'all') return entries;
+  if (wrongBankFilter === 'choice') return entries.filter(([, v]) => v.question.type === 'single' || v.question.type === 'judge');
+  if (wrongBankFilter === 'fill') return entries.filter(([, v]) => v.question.type === 'fill');
+  return entries;
+}
+
+function renderWrongBank() {
+  const bank = Persister.loadWrongBank();
+  const entries = Object.entries(bank);
+  entries.sort((a, b) => b[1].lastWrong - a[1].lastWrong);
+  const filtered = filterWrongBank(entries);
+
+  let countChoice = 0, countFill = 0;
+  for (const [, v] of entries) {
+    if (v.question.type === 'fill') countFill++;
+    else countChoice++;
+  }
+
+  let html = `
+    <div class="header-bar">
+      <button class="btn btn-ghost btn-sm" onclick="goHome()">← 返回首页</button>
+      <span style="font-size:.85rem;color:var(--text-secondary)">共 ${entries.length} 道错题</span>
+    </div>
+    <div class="app-header">
+      <h1>📝 错题库</h1>
+      <div class="subtitle">${entries.length > 0 ? '温故而知新，可以为师矣' : '暂无错题，继续保持！'}</div>
+    </div>
+    <div class="card card-lg">
+  `;
+
+  if (entries.length === 0) {
+    html += `
+      <div class="text-center" style="padding:40px 0">
+        <div style="font-size:3rem;margin-bottom:12px">🎉</div>
+        <p style="color:var(--text-secondary)">错题库为空</p>
+        <p style="color:var(--text-secondary);font-size:.85rem">开始刷题后，答错的题目会自动加入错题库</p>
+        <button class="btn btn-primary mt-12" onclick="goHome()">去刷题</button>
+      </div>
+    `;
+  } else {
+    html += `
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+        <button class="btn btn-sm ${wrongBankFilter === 'all' ? 'btn-primary' : 'btn-outline'}" onclick="setWrongBankFilter('all')">
+          全部 (${entries.length})
+        </button>
+        <button class="btn btn-sm ${wrongBankFilter === 'choice' ? 'btn-primary' : 'btn-outline'}" onclick="setWrongBankFilter('choice')" ${countChoice === 0 ? 'disabled' : ''}>
+          📋 选择题 (${countChoice})
+        </button>
+        <button class="btn btn-sm ${wrongBankFilter === 'fill' ? 'btn-primary' : 'btn-outline'}" onclick="setWrongBankFilter('fill')" ${countFill === 0 ? 'disabled' : ''}>
+          ✏️ 填空题 (${countFill})
+        </button>
+      </div>
+    `;
+
+    html += `<div class="wrong-list" style="max-height:55vh">`;
+    for (const [id, entry] of filtered) {
+      const q = entry.question;
+      const typeLabel = getWrongBankTypeLabel(q.type);
+      const typeColor = getWrongBankTypeColor(q.type);
+      const date = new Date(entry.lastWrong);
+      const dateStr = `${date.getMonth()+1}/${date.getDate()} ${date.getHours()}:${String(date.getMinutes()).padStart(2,'0')}`;
+      html += `
+        <div class="wrong-item" style="justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer" onclick="previewWrongQuestion('${id}')">
+            <span class="badge" style="background:${typeColor}20;color:${typeColor};font-size:.75rem;flex-shrink:0">${typeLabel}</span>
+            <span class="wtext" style="flex:1">${escapeHtml(q.question.substring(0, 55))}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+            <span class="wbadge" title="错误次数">✗${entry.times}</span>
+            <span style="font-size:.7rem;color:var(--text-secondary)" title="最后错误时间">${dateStr}</span>
+            <button class="btn btn-ghost btn-sm" style="padding:2px 6px;font-size:.75rem;color:var(--incorrect)" onclick="event.stopPropagation();removeWrongBankItem('${id}')" title="移除">✕</button>
+          </div>
+        </div>
+      `;
+    }
+    html += `</div>`;
+
+    html += `
+      <div class="action-buttons mt-16">
+        <button class="btn btn-primary" onclick="startWrongBankPractice()">▶ 练习全部错题 (${filtered.length})</button>
+        <button class="btn btn-outline" onclick="randomPickWrong()">🎲 随机抽10题</button>
+        <button class="btn btn-ghost btn-sm" onclick="clearWrongBank()" style="color:var(--incorrect)">🗑 清空错题库</button>
+      </div>
+    `;
+  }
+
+  html += `</div>`;
+  $('#app').innerHTML = html;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setWrongBankFilter(type) {
+  wrongBankFilter = type;
+  renderWrongBank();
+}
+
+function previewWrongQuestion(id) {
+  const bank = Persister.loadWrongBank();
+  const entry = bank[id];
+  if (!entry) return;
+  const q = entry.question;
+  const typeLabel = getWrongBankTypeLabel(q.type);
+  const typeColor = getWrongBankTypeColor(q.type);
+
+  let questionHtml;
+  if (q.type === 'fill') {
+    let text = escapeHtml(q.question);
+    text = text.replace(/_{2,}\s*\((\d+)\)/g, (match, num) => {
+      const blank = (q.blanks || []).find(b => b.index === parseInt(num));
+      const correctAns = blank ? blank.answer : '';
+      return `<input type="text" class="blank-input correct" value="${escapeHtml(correctAns)}" disabled>`;
+    });
+    text = text.replace(/\n/g, '<br>');
+    questionHtml = text;
+  } else {
+    questionHtml = escapeHtml(q.question);
+  }
+
+  let html = `
+    <div class="header-bar">
+      <button class="btn btn-ghost btn-sm" onclick="renderWrongBank()">← 返回错题库</button>
+      <span style="font-size:.85rem;color:var(--incorrect)">错过 ${entry.times} 次</span>
+    </div>
+    <div class="card card-lg">
+      <div class="question-header">
+        <span class="badge" style="background:${typeColor}20;color:${typeColor}">${typeLabel}</span>
+        <span class="question-points">${q.points.toFixed(1)} 分</span>
+        <button class="fav-btn${Persister.isFavorite(q.id) ? ' active' : ''}" onclick="event.stopPropagation();toggleFav(q)" title="${Persister.isFavorite(q.id) ? '取消收藏' : '收藏此题'}">${Persister.isFavorite(q.id) ? '★' : '☆'}</button>
+      </div>
+      <div class="question-text">${questionHtml}</div>
+  `;
+
+  if (q.type !== 'fill') {
+    html += `<div class="options-list">
+      ${q.options.map(opt => {
+        const isCorrect = q.answer.includes(opt.key);
+        return `
+          <div class="option-item ${isCorrect ? 'correct' : ''}">
+            <span class="option-key">${opt.key}</span>
+            <span class="option-text">${escapeHtml(opt.text)}</span>
+            ${isCorrect ? '<span class="option-icon">✓</span>' : ''}
+          </div>
+        `;
+      }).join('')}
+    </div>`;
+  }
+
+  const answerDisplay = q.type === 'fill'
+    ? `✅ 正确答案: ${(q.blanks || []).map(b => `(${b.index}) ${b.answer}`).join('；')}`
+    : `✅ 正确答案: ${q.answer.join(', ')}`;
+
+  html += `
+      <div class="feedback-box correct">
+        <div class="feedback-label">${answerDisplay}</div>
+        <div class="explanation">💡 ${escapeHtml(q.explanation || '暂无解析')}</div>
+      </div>
+      <div class="action-buttons">
+        <button class="btn btn-outline" onclick="renderWrongBank()">返回列表</button>
+        <button class="btn btn-ghost btn-sm" onclick="removeWrongBankItem('${id}');renderWrongBank();" style="color:var(--incorrect)">从错题库移除</button>
+      </div>
+    </div>
+  `;
+  $('#app').innerHTML = html;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function startWrongBankPractice() {
+  const bank = Persister.loadWrongBank();
+  let entries = filterWrongBank(Object.entries(bank));
+  if (entries.length === 0) { alert('没有错题可练习！'); return; }
+
+  const questions = entries.map(([, v]) => v.question);
+  const config = {
+    types: { single: true, judge: true, fill: true },
+    order: 'random',
+    mode: 'study'
+  };
+  QuizSession.init(config, questions);
+  renderQuiz();
+}
+
+function randomPickWrong() {
+  const bank = Persister.loadWrongBank();
+  let entries = filterWrongBank(Object.entries(bank));
+  if (entries.length === 0) { alert('没有错题可练习！'); return; }
+
+  const shuffled = [...entries];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  const picked = shuffled.slice(0, Math.min(10, shuffled.length));
+  const questions = picked.map(([, v]) => v.question);
+
+  const config = {
+    types: { single: true, judge: true, fill: true },
+    order: 'random',
+    mode: 'study'
+  };
+  QuizSession.init(config, questions);
+  renderQuiz();
+}
+
+function removeWrongBankItem(id) {
+  Persister.removeFromWrongBank(id);
+  if (document.querySelector('.wrong-list')) {
+    renderWrongBank();
+  }
+}
+
+function clearWrongBank() {
+  const bank = Persister.loadWrongBank();
+  const count = Object.keys(bank).length;
+  if (count === 0) return;
+  if (confirm(`确定清空全部 ${count} 道错题吗？此操作不可撤销。`)) {
+    Persister.clearWrongBank();
+    renderWrongBank();
+  }
+}
+
+// ===================== Favorites =====================
+function toggleFav(question) {
+  const added = Persister.toggleFavorite(question);
+  if (window.event && window.event.target) {
+    const btn = window.event.target.closest('.fav-btn');
+    if (btn) {
+      btn.classList.toggle('active', added);
+      btn.innerHTML = added ? '★' : '☆';
+      btn.title = added ? '取消收藏' : '收藏此题';
+    }
+  }
+  if (!added && document.querySelector('.feedback-box') && !QuizSession.questions.length) {
+    const bank = Persister.loadFavorites();
+    if (Object.keys(bank).length === 0) {
+      renderFavorites();
+    }
+  }
+}
+
+function renderFavorites() {
+  const bank = Persister.loadFavorites();
+  const entries = Object.entries(bank);
+
+  let html = `
+    <div class="header-bar">
+      <button class="btn btn-ghost btn-sm" onclick="goHome()">← 返回首页</button>
+      <span style="font-size:.85rem;color:var(--text-secondary)">共 ${entries.length} 道收藏</span>
+    </div>
+    <div class="app-header">
+      <h1>⭐ 收藏题库</h1>
+      <div class="subtitle">${entries.length > 0 ? '好题值得反复品味' : '还没有收藏题目，去刷题吧！'}</div>
+    </div>
+    <div class="card card-lg">
+  `;
+
+  if (entries.length === 0) {
+    html += `
+      <div class="text-center" style="padding:40px 0">
+        <div style="font-size:3rem;margin-bottom:12px">📌</div>
+        <p style="color:var(--text-secondary)">收藏题库为空</p>
+        <p style="color:var(--text-secondary);font-size:.85rem">刷题时点击题目旁边的 ☆ 即可收藏</p>
+        <button class="btn btn-primary mt-12" onclick="goHome()">去刷题</button>
+      </div>
+    `;
+  } else {
+    entries.sort((a, b) => {
+      if (a[1].type !== b[1].type) return a[1].type.localeCompare(b[1].type);
+      return a[1].question.localeCompare(b[1].question);
+    });
+
+    html += `<div class="wrong-list" style="max-height:55vh">`;
+    for (const [id, q] of entries) {
+      const typeLabel = typeLabels[q.type] || q.type;
+      const typeColor = typeColors[q.type] || '#e76f00';
+      html += `
+        <div class="wrong-item" style="justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer" onclick="previewFavQuestion('${id}')">
+            <span class="badge" style="background:${typeColor}20;color:${typeColor};font-size:.75rem;flex-shrink:0">${typeLabel}</span>
+            <span class="wtext" style="flex:1">${escapeHtml(q.question.substring(0, 55))}</span>
+          </div>
+          <button class="fav-btn-remove" onclick="event.stopPropagation();removeFavItem('${id}')" title="取消收藏">✕</button>
+        </div>
+      `;
+    }
+    html += `</div>`;
+
+    html += `
+      <div class="action-buttons mt-16">
+        <button class="btn btn-primary" onclick="startFavoritesPractice()">▶ 练习全部收藏 (${entries.length})</button>
+        <button class="btn btn-outline" onclick="randomPickFavorites()">🎲 随机抽10题</button>
+        <button class="btn btn-ghost btn-sm" onclick="clearFavorites()" style="color:var(--incorrect)">🗑 清空收藏</button>
+      </div>
+    `;
+  }
+
+  html += `</div>`;
+  $('#app').innerHTML = html;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function previewFavQuestion(id) {
+  const bank = Persister.loadFavorites();
+  const q = bank[id];
+  if (!q) return;
+  const typeLabel = typeLabels[q.type] || q.type;
+  const typeColor = typeColors[q.type] || '#e76f00';
+
+  let questionHtml;
+  if (q.type === 'fill') {
+    let text = escapeHtml(q.question);
+    text = text.replace(/_{2,}\s*\((\d+)\)/g, (match, num) => {
+      const blank = (q.blanks || []).find(b => b.index === parseInt(num));
+      const correctAns = blank ? blank.answer : '';
+      return `<input type="text" class="blank-input correct" value="${escapeHtml(correctAns)}" disabled>`;
+    });
+    text = text.replace(/\n/g, '<br>');
+    questionHtml = text;
+  } else {
+    questionHtml = escapeHtml(q.question);
+  }
+
+  let html = `
+    <div class="header-bar">
+      <button class="btn btn-ghost btn-sm" onclick="renderFavorites()">← 返回收藏题库</button>
+      <button class="fav-btn active" onclick="event.stopPropagation();toggleFav(q)" title="取消收藏" style="width:auto;padding:4px 12px;border-radius:14px;font-size:.85rem">★ 已收藏</button>
+    </div>
+    <div class="card card-lg">
+      <div class="question-header">
+        <span class="badge" style="background:${typeColor}20;color:${typeColor}">${typeLabel}</span>
+        <span class="question-points">${q.points.toFixed(1)} 分</span>
+        <button class="fav-btn active" onclick="event.stopPropagation();toggleFav(q)" title="取消收藏">★</button>
+      </div>
+      <div class="question-text">${questionHtml}</div>
+  `;
+
+  if (q.type !== 'fill') {
+    html += `<div class="options-list">
+      ${q.options.map(opt => {
+        const isCorrect = q.answer.includes(opt.key);
+        return `
+          <div class="option-item ${isCorrect ? 'correct' : ''}">
+            <span class="option-key">${opt.key}</span>
+            <span class="option-text">${escapeHtml(opt.text)}</span>
+            ${isCorrect ? '<span class="option-icon">✓</span>' : ''}
+          </div>
+        `;
+      }).join('')}
+    </div>`;
+  }
+
+  const answerDisplay = q.type === 'fill'
+    ? `✅ 正确答案: ${(q.blanks || []).map(b => `(${b.index}) ${b.answer}`).join('；')}`
+    : `✅ 正确答案: ${q.answer.join(', ')}`;
+
+  html += `
+      <div class="feedback-box correct">
+        <div class="feedback-label">${answerDisplay}</div>
+        <div class="explanation">💡 ${escapeHtml(q.explanation || '暂无解析')}</div>
+      </div>
+      <div class="action-buttons">
+        <button class="btn btn-outline" onclick="renderFavorites()">返回列表</button>
+      </div>
+    </div>
+  `;
+  $('#app').innerHTML = html;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function removeFavItem(id) {
+  const bank = Persister.loadFavorites();
+  delete bank[id];
+  Persister.saveFavorites(bank);
+  renderFavorites();
+}
+
+function clearFavorites() {
+  const bank = Persister.loadFavorites();
+  const count = Object.keys(bank).length;
+  if (count === 0) return;
+  if (confirm(`确定清空全部 ${count} 道收藏题目吗？此操作不可撤销。`)) {
+    Persister.clearFavorites();
+    renderFavorites();
+  }
+}
+
+function startFavoritesPractice() {
+  const bank = Persister.loadFavorites();
+  const entries = Object.entries(bank);
+  if (entries.length === 0) { alert('没有收藏题目可练习！'); return; }
+
+  const questions = entries.map(([, q]) => q);
+  const config = {
+    types: { single: true, judge: true, fill: true },
+    order: 'random',
+    mode: 'study'
+  };
+  QuizSession.init(config, questions);
+  renderQuiz();
+}
+
+function randomPickFavorites() {
+  const bank = Persister.loadFavorites();
+  const entries = Object.entries(bank);
+  if (entries.length === 0) { alert('没有收藏题目可练习！'); return; }
+
+  const shuffled = [...entries];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  const picked = shuffled.slice(0, Math.min(10, shuffled.length));
+  const questions = picked.map(([, q]) => q);
+
+  const config = {
+    types: { single: true, judge: true, fill: true },
+    order: 'random',
+    mode: 'study'
+  };
+  QuizSession.init(config, questions);
+  renderQuiz();
+}
+
+// ===================== Keyboard Shortcuts =====================
+document.addEventListener('keydown', (e) => {
+  const key = e.key.toUpperCase();
+  const idx = QuizSession.currentIndex;
+  const q = QuizSession.questions[idx];
+
+  // Don't intercept when typing in fill-in-blank inputs
+  if (e.target.tagName === 'INPUT' && e.target.type === 'text') {
+    return;
+  }
+
+  const canSelect = !QuizSession.submitted[idx] || QuizSession.config.mode === 'exam';
+  if (['A','B','C','D','E'].includes(key) && q && q.type !== 'fill') {
+    if (canSelect) selectOption(key);
+    return;
+  }
+  if (['1','2','3','4','5'].includes(key) && q && q.type !== 'fill') {
+    const map = { '1':'A','2':'B','3':'C','4':'D','5':'E' };
+    if (canSelect) selectOption(map[key]);
+    return;
+  }
+
+  if (key === 'ENTER') {
+    const isExam = QuizSession.config.mode === 'exam';
+    if (!QuizSession.submitted[idx] || isExam) {
+      submitAnswer();
+    } else {
+      nextQuestion();
+    }
+    return;
+  }
+
+  if (key === 'ARROWRIGHT') {
+    if (QuizSession.submitted[idx]) nextQuestion();
+  }
+  if (key === 'ARROWLEFT') {
+    prevQuestion();
+  }
+});
+
+// ===================== Theme Toggle =====================
+function initTheme() {
+  const saved = localStorage.getItem('java_quiz_theme');
+  if (saved === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    $('#themeToggle').textContent = '☀️';
+  }
+}
+
+$('#themeToggle').addEventListener('click', () => {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  $('#themeToggle').textContent = isDark ? '🌙' : '☀️';
+  localStorage.setItem('java_quiz_theme', isDark ? 'light' : 'dark');
+});
+
+// ===================== Visibility / Timer =====================
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    QuizSession.stopTimer();
+  } else if (QuizSession.questions.length > 0 && !QuizSession.isComplete()) {
+    QuizSession.startTimer();
+  }
+});
+
+// ===================== Init =====================
+(function init() {
+  initTheme();
+  try {
+    DataStore.load();
+    renderConfig();
+  } catch (err) {
+    document.getElementById('app').innerHTML = `
+      <div class="card card-lg text-center" style="margin-top:40px">
+        <h2>⚠️ 加载失败</h2>
+        <p style="color:var(--text-secondary);margin:12px 0">${escapeHtml(err.message)}</p>
+        <p style="color:var(--text-secondary)">请将题库数据文件 (questions-data.js) 与 index.html 放在同一目录下</p>
+        <p style="color:var(--text-secondary)">如未生成数据文件，请先运行: python parse_excel.py</p>
+        <button class="btn btn-primary mt-12" onclick="location.reload()">重新加载</button>
+      </div>
+    `;
+  }
+})();
+</script>
+
+</body>
+</html>

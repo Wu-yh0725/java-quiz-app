@@ -1,0 +1,20 @@
+# Claude AI assistant data
+.claude/
+
+# Python build scripts (not needed for running the app)
+parse_excel.py
+add_explanations.py
+
+# Source data zip
+Java语言程序设计_机考试题库2025.zip
+Java语言程序设计_机考试题库2025/
+
+# JSON source files (data is compiled into questions-data.js)
+questions-single.json
+questions-judge.json
+questions-fill.json
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
